@@ -31,8 +31,14 @@
   --label-bg: rgba(255, 255, 255, 0.95);
   --label-text: #111;
 
+  /* šikminy */
+  --diagonal-cut: 30vh;
+  --diagonal-overlap: 15vh;
+  --diagonal-line: 7px;
+  --top-diagonal-overlap-extra: 2vh;
+
   --content-width: 1600px;
-  --side-padding: 48px;
+  --side-padding: 4vw;
 }
 
 html {
@@ -65,6 +71,9 @@ body {
   font-weight: 800;
   letter-spacing: 1px;
   white-space: nowrap;
+
+  color: #fff;
+  text-decoration: none;
 }
 
 .nav {
@@ -93,16 +102,17 @@ body {
   cursor: pointer;
 }
 
-/* MAIN GRID */
+/* MAIN GRID - OPRAVENÁ VERZE PRO FULL-SCREEN */
 .hero-grid {
   width: 100%;
-  max-width: 1600px;
+  max-width: none; /* Zrušeno 1600px, aby mřížka rostla s monitorem */
   margin: 0 auto;
   display: grid;
 
   grid-template-columns: 1fr 1fr;
   min-height: auto;
-  grid-template-rows: 240px 170px 240px;
+  /* Místo pevných pixelů (240px/170px) dýchá výška podle monitoru (vh) */
+  grid-template-rows: 32vh 21vh 32vh;
   
   background: #000;
   overflow: hidden;
@@ -125,38 +135,52 @@ body {
   border-bottom: 4px solid var(--line);
 }
 
+/* šikminy */
+.panel-top-left,
+.panel-bottom-left {
+  grid-column: 1;
+  width: calc(100% + var(--diagonal-overlap));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--diagonal-cut)) 100%,
+    0 100%
+  );
+  z-index: 3;
+}
+
 .panel-top-left {
-    grid-column: 1;
-    grid-row: 1;
-    width: calc(100% + 10vw);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 14vw) 100%, 0 100%);
-    z-index: 3;
+  grid-row: 1;
+}
+
+.panel-bottom-left {
+  grid-row: 3;
+}
+
+.panel-top-right,
+.panel-bottom-right {
+  grid-column: 2;
+  width: calc(100% + var(--diagonal-overlap));
+  margin-left: calc(-1 * var(--diagonal-overlap));
+  clip-path: polygon(
+    var(--diagonal-cut) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+  z-index: 2;
 }
 
 .panel-top-right {
-    grid-column: 2; /* Zabírá jen pravý sloupec */
-    grid-row: 1;
-    width: calc(100% + 10vw);
-    margin-left: -10vw; /* Posuneme ho doleva, aby se prolnul s levým */
-    clip-path: polygon(14vw 0, 100% 0, 100% 100%, 0 100%);
-    z-index: 2;
-  }
+  grid-row: 1;
 
-.panel-bottom-left {
-    grid-column: 1;
-    grid-row: 3;
-    width: calc(100% + 10vw);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 14vw) 100%, 0 100%);
-    z-index: 3;
-  }
+  width: calc(100% + var(--diagonal-overlap) + var(--top-diagonal-overlap-extra));
+  margin-left: calc(-1 * (var(--diagonal-overlap) + var(--top-diagonal-overlap-extra)));
+}
 
 .panel-bottom-right {
-    grid-column: 2;
-    grid-row: 3;
-    width: calc(100% + 10vw);
-    margin-left: -10vw;
-    clip-path: polygon(14vw 0, 100% 0, 100% 100%, 0 100%);
-    z-index: 2;}
+  grid-row: 3;
+}
 
 .panel-top-left::after,
 .panel-bottom-left::after {
@@ -164,14 +188,12 @@ body {
   position: absolute;
   inset: 0;
   background: #fff;
-
   clip-path: polygon(
-    calc(100% - 6px) 0,
+    calc(100% - var(--diagonal-line)) 0,
     100% 0,
-    calc(100% - 13.5vw) 100%,
-    calc(100% - 13.5vw - 10px) 100%
+    calc(100% - var(--diagonal-cut)) 100%,
+    calc(100% - var(--diagonal-cut) - var(--diagonal-line)) 100%
   );
-
   z-index: 20;
   pointer-events: none;
 }
@@ -190,12 +212,17 @@ body {
   filter: grayscale(0%); 
 }
 
+.panel-top-left:hover img {
+    transform: scale(1.03);
+    transform-origin: 10% 50%;
+}
+
 .panel-top-left img {
-    object-position: 50% 80%; /* 80% znamená, že se zaměří na spodní část fotky */
+    object-position: 50% 80%;
 }
 
 .panel-bottom-right img {
-    object-position: 50% 20%; /* Zaměří se více na horní/střední část */
+    object-position: 50% 20%;
 }
 
 /* Labels */
@@ -266,7 +293,6 @@ body {
 /* Nastavení, aby se obrázek při :hover zvětšoval ze středu viditelné části */
 .panel-top-left img, .panel-bottom-left img { transform-origin: 25% 50%; }
 .panel-top-right img, .panel-bottom-right img { transform-origin: 75% 50%; }
-
 
 /* FOOTER */
 .footer {
